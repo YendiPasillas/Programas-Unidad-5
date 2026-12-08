@@ -1,0 +1,125 @@
+           Programa 4: Ranking deportivo con Quicksort
+•	Descripción: Captura participantes y puntuaciones, 
+   ordena de mayor a menor usando Quicksort, 
+     imprime la tabla de posiciones (ranking) y reporta comparaciones e intercambios.
+
+
+CODIGO:
+using System;
+
+namespace Programa04_QuicksortRanking
+{
+    struct Participante
+    {
+        public string Nombre;
+        public int Puntaje;
+    }
+
+    class Program
+    {
+        static int comparaciones = 0;
+        static int intercambios = 0;
+
+        static void Main(string[] args)
+        {
+            Console.Title = "Programa 4 - Quicksort: Ranking Deportivo";
+            int n = LeerEntero("Número de participantes en el torneo (mínimo 2): ", 2, 100);
+            Participante[] torneo = new Participante[n];
+
+            CapturarParticipantes(torneo);
+
+            Console.WriteLine("\n--- REGISTROS INICIALES ---");
+            MostrarTabla(torneo, false);
+
+            // Ordenar de mayor a menor (descendente)
+            QuickSortDescendente(torneo, 0, n - 1);
+
+            Console.WriteLine("\n--- RANKING FINAL DEL TORNEO ---");
+            MostrarTabla(torneo, true);
+
+            Console.WriteLine($"\nEstadísticas Quicksort:");
+            Console.WriteLine($"- Comparaciones: {comparaciones}");
+            Console.WriteLine($"- Intercambios:  {intercambios}");
+            Console.ReadKey();
+        }
+
+        static void CapturarParticipantes(Participante[] lista)
+        {
+            for (int i = 0; i < lista.Length; i++)
+            {
+                Console.Write($"\nNombre del participante #{i + 1}: ");
+                string nom = Console.ReadLine()?.Trim();
+                lista[i].Nombre = string.IsNullOrEmpty(nom) ? $"Jugador_{i + 1}" : nom;
+                lista[i].Puntaje = LeerEntero($"Puntaje de {lista[i].Nombre}: ", 0, 100000);
+            }
+        }
+
+        static void QuickSortDescendente(Participante[] arr, int izq, int der)
+        {
+            if (izq < der)
+            {
+                int pivoteIdx = ParticionarDescendente(arr, izq, der);
+                QuickSortDescendente(arr, izq, pivoteIdx - 1);
+                QuickSortDescendente(arr, pivoteIdx + 1, der);
+            }
+        }
+
+        static int ParticionarDescendente(Participante[] arr, int izq, int der)
+        {
+            int pivote = arr[der].Puntaje;
+            int i = izq - 1;
+
+            for (int j = izq; j < der; j++)
+            {
+                comparaciones++;
+                // Para ordenar de mayor a menor, se evalúa >= pivote
+                if (arr[j].Puntaje >= pivote)
+                {
+                    i++;
+                    Intercambiar(arr, i, j);
+                }
+            }
+            Intercambiar(arr, i + 1, der);
+            return i + 1;
+        }
+
+        static void Intercambiar(Participante[] arr, int a, int b)
+        {
+            if (a != b)
+            {
+                Participante temp = arr[a];
+                arr[a] = arr[b];
+                arr[b] = temp;
+                intercambios++;
+            }
+        }
+
+        static void MostrarTabla(Participante[] lista, bool conPosicion)
+        {
+            if (conPosicion)
+                Console.WriteLine($"{"POS",-6} {"PARTICIPANTE",-25} {"PUNTAJE",10}");
+            else
+                Console.WriteLine($"{"PARTICIPANTE",-25} {"PUNTAJE",10}");
+
+            Console.WriteLine(new string('-', 43));
+            for (int i = 0; i < lista.Length; i++)
+            {
+                if (conPosicion)
+                    Console.WriteLine($"#{i + 1,-5} {lista[i].Nombre,-25} {lista[i].Puntaje,10}");
+                else
+                    Console.WriteLine($"{lista[i].Nombre,-25} {lista[i].Puntaje,10}");
+            }
+        }
+
+        static int LeerEntero(string mensaje, int min, int max)
+        {
+            int val;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (int.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine($"Ingrese un número entre {min} y {max}.");
+            }
+        }
+    }
+}
