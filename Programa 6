@@ -1,0 +1,87 @@
+         Programa 6: Organización de números de matrícula
+   •	Descripción: Captura al menos 15 matrículas numéricas,
+las ordena ascendentemente mediante ShellSort y permite repetir el proceso con otra secuencia de datos.
+
+
+CODIGO:
+using System;
+
+namespace Programa06_ShellSortMatriculas
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Title = "Programa 6 - ShellSort: Números de Matrícula";
+            bool repetir;
+
+            do
+            {
+                Console.Clear();
+                Console.WriteLine("=== ORGANIZACIÓN DE MATRÍCULAS (SHELLSORT) ===");
+                int n = LeerEntero("Ingrese la cantidad de matrículas (mínimo 15): ", 15, 200);
+                int[] matriculas = new int[n];
+
+                CapturarMatriculas(matriculas);
+
+                Console.WriteLine("\n--- MATRÍCULAS SIN ORDENAR ---");
+                MostrarMatriculas(matriculas);
+
+                OrdenarShellSort(matriculas);
+
+                Console.WriteLine("\n--- MATRÍCULAS ORDENADAS ASCENDENTEMENTE ---");
+                MostrarMatriculas(matriculas);
+
+                Console.Write("\n¿Desea repetir el proceso con otra secuencia de datos? (S/N): ");
+                string resp = Console.ReadLine()?.Trim().ToUpper();
+                repetir = (resp == "S" || resp == "SI" || resp == "SÍ");
+
+            } while (repetir);
+        }
+
+        static void CapturarMatriculas(int[] arr)
+        {
+            for (int i = 0; i < arr.Length; i++)
+                arr[i] = LeerEntero($"Matrícula #{i + 1} (número positivo): ", 1000, 999999999);
+        }
+
+        static void OrdenarShellSort(int[] arr)
+        {
+            int n = arr.Length;
+            for (int gap = n / 2; gap > 0; gap /= 2)
+            {
+                for (int i = gap; i < n; i++)
+                {
+                    int actual = arr[i];
+                    int j = i;
+                    while (j >= gap && arr[j - gap] > actual)
+                    {
+                        arr[j] = arr[j - gap];
+                        j -= gap;
+                    }
+                    arr[j] = actual;
+                }
+            }
+        }
+
+        static void MostrarMatriculas(int[] arr)
+        {
+            for (int i = 0; i < arr.Length; i++)
+            {
+                Console.Write($"{arr[i],10}");
+                if ((i + 1) % 5 == 0 || i == arr.Length - 1) Console.WriteLine();
+            }
+        }
+
+        static int LeerEntero(string msg, int min, int max)
+        {
+            int val;
+            while (true)
+            {
+                Console.Write(msg);
+                if (int.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine($"Error: Ingrese un número válido entre {min} y {max}.");
+            }
+        }
+    }
+}
