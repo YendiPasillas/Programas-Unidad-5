@@ -1,0 +1,119 @@
+              Programa 5: Ordenamiento de tiempos de ejecución
+•	Descripción: Captura o genera mediciones de tiempo de ejecución (en milisegundos), 
+las ordena con ShellSort utilizando una secuencia de intervalos (gap) decreciente
+       y contabiliza comparaciones y movimientos.
+
+CODIGO:
+using System;
+
+namespace Programa05_ShellSortTiempos
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Title = "Programa 5 - ShellSort: Tiempos de Ejecución";
+            int n = LeerEntero("Cantidad de mediciones de tiempo a procesar (mínimo 3): ", 3, 100);
+            double[] tiempos = new double[n];
+
+            Console.WriteLine("\n1. Capturar tiempos manualmente");
+            Console.WriteLine("2. Generar tiempos aleatorios (ms)");
+            int opcion = LeerEntero("Seleccione opción: ", 1, 2);
+
+            if (opcion == 1)
+                CapturarTiempos(tiempos);
+            else
+                GenerarTiempos(tiempos);
+
+            Console.WriteLine("\n--- TIEMPOS ORIGINALES (ms) ---");
+            MostrarArreglo(tiempos);
+
+            ShellSort(tiempos, out int comparaciones, out int movimientos);
+
+            Console.WriteLine("\n--- TIEMPOS ORDENADOS CON SHELLSORT (ms) ---");
+            MostrarArreglo(tiempos);
+
+            Console.WriteLine($"\nEstadísticas de ShellSort:");
+            Console.WriteLine($"- Comparaciones realizadas: {comparaciones}");
+            Console.WriteLine($"- Movimientos realizados:   {movimientos}");
+            Console.ReadKey();
+        }
+
+        static void CapturarTiempos(double[] arr)
+        {
+            for (int i = 0; i < arr.Length; i++)
+                arr[i] = LeerDouble($"Tiempo de ejecución #{i + 1} (ms): ", 0.001, 1000000);
+        }
+
+        static void GenerarTiempos(double[] arr)
+        {
+            Random rnd = new Random();
+            for (int i = 0; i < arr.Length; i++)
+                arr[i] = Math.Round(rnd.NextDouble() * 500 + 1, 2);
+        }
+
+        static void ShellSort(double[] arr, out int comparaciones, out int movimientos)
+        {
+            comparaciones = 0;
+            movimientos = 0;
+            int n = arr.Length;
+
+            // Comienza con un intervalo (gap) igual a n/2 y se reduce a la mitad en cada iteración
+            for (int gap = n / 2; gap > 0; gap /= 2)
+            {
+                // Ordenamiento por inserción con saltos de tamaño 'gap'
+                for (int i = gap; i < n; i++)
+                {
+                    double temp = arr[i];
+                    int j = i;
+
+                    while (j >= gap)
+                    {
+                        comparaciones++;
+                        if (arr[j - gap] > temp)
+                        {
+                            arr[j] = arr[j - gap];
+                            movimientos++;
+                            j -= gap;
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
+                    arr[j] = temp;
+                    movimientos++;
+                }
+            }
+        }
+
+        static void MostrarArreglo(double[] arr)
+        {
+            for (int i = 0; i < arr.Length; i++)
+                Console.Write($"{arr[i]:F2} ms" + (i < arr.Length - 1 ? " | " : "\n"));
+        }
+
+        static int LeerEntero(string msg, int min, int max)
+        {
+            int val;
+            while (true)
+            {
+                Console.Write(msg);
+                if (int.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine($"Error: Ingrese un número entero entre {min} y {max}.");
+            }
+        }
+
+        static double LeerDouble(string msg, double min, double max)
+        {
+            double val;
+            while (true)
+            {
+                Console.Write(msg);
+                if (double.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine($"Error: Ingrese un valor entre {min} y {max}.");
+            }
+        }
+    }
+}
+
