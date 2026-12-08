@@ -1,0 +1,102 @@
+             Programa 2: 
+   Ordenamiento de inventario por precio
+•	Descripción: Registra al menos 10 productos (nombre y precio), 
+  los ordena ascendentemente con Burbuja conservando su correspondencia y
+           muestra el producto más caro y el más barato.
+
+CODIGO:
+using System;
+
+namespace Programa02_BurbujaInventario
+{
+    struct Producto
+    {
+        public string Nombre;
+        public decimal Precio;
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Title = "Programa 2 - Burbuja: Inventario por Precio";
+            int n = LeerEntero("Cantidad de productos a registrar (mínimo 10): ", 10, 100);
+            Producto[] inventario = new Producto[n];
+
+            CapturarProductos(inventario);
+
+            Console.WriteLine("\n--- INVENTARIO ORIGINAL ---");
+            MostrarInventario(inventario);
+
+            OrdenarPorPrecioBurbuja(inventario);
+
+            Console.WriteLine("\n--- INVENTARIO ORDENADO POR PRECIO (ASCENDENTE) ---");
+            MostrarInventario(inventario);
+
+            // Al estar ordenado ascendentemente, el primero es el más barato y el último el más caro
+            Console.WriteLine("\n--- CONSULTA DE EXTREMOS ---");
+            Console.WriteLine($"Producto más barato: {inventario[0].Nombre} (${inventario[0].Precio:F2})");
+            Console.WriteLine($"Producto más caro:   {inventario[n - 1].Nombre} (${inventario[n - 1].Precio:F2})");
+            Console.ReadKey();
+        }
+
+        static void CapturarProductos(Producto[] inventario)
+        {
+            for (int i = 0; i < inventario.Length; i++)
+            {
+                Console.Write($"\nNombre del producto #{i + 1}: ");
+                string nombre = Console.ReadLine()?.Trim();
+                inventario[i].Nombre = string.IsNullOrEmpty(nombre) ? $"Producto_{i + 1}" : nombre;
+                inventario[i].Precio = LeerDecimal($"Precio de '{inventario[i].Nombre}': $", 0.01m, 1000000m);
+            }
+        }
+
+        static void OrdenarPorPrecioBurbuja(Producto[] lista)
+        {
+            int n = lista.Length;
+            for (int i = 0; i < n - 1; i++)
+            {
+                for (int j = 0; j < n - 1 - i; j++)
+                {
+                    if (lista[j].Precio > lista[j + 1].Precio)
+                    {
+                        // Se intercambia el struct completo para conservar nombre y precio juntos
+                        Producto aux = lista[j];
+                        lista[j] = lista[j + 1];
+                        lista[j + 1] = aux;
+                    }
+                }
+            }
+        }
+
+        static void MostrarInventario(Producto[] lista)
+        {
+            Console.WriteLine($"{"#",-4} {"PRODUCTO",-25} {"PRECIO",12}");
+            Console.WriteLine(new string('-', 43));
+            for (int i = 0; i < lista.Length; i++)
+                Console.WriteLine($"{i + 1,-4} {lista[i].Nombre,-25} ${lista[i].Precio,11:F2}");
+        }
+
+        static int LeerEntero(string mensaje, int min, int max)
+        {
+            int val;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (int.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine($"Ingrese un entero válido ({min}-{max}).");
+            }
+        }
+
+        static decimal LeerDecimal(string mensaje, decimal min, decimal max)
+        {
+            decimal val;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (decimal.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine($"Ingrese un precio válido ({min}-{max}).");
+            }
+        }
+    }
+}
