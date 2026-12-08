@@ -1,0 +1,115 @@
+               Programa 3: Clasificación de números con Quicksort
+        •	Descripción: Captura o genera 20 números enteros,
+          los ordena recursivamente mediante partición (Quicksort) y
+              contabiliza comparaciones y llamadas recursivas.
+
+
+CODIGO:
+using System;
+
+namespace Programa03_QuicksortNumeros
+{
+    class Program
+    {
+        static int comparaciones = 0;
+        static int llamadasRecursivas = 0;
+
+        static void Main(string[] args)
+        {
+            Console.Title = "Programa 3 - Quicksort: 20 Números Enteros";
+            const int TAM = 20;
+            int[] numeros = new int[TAM];
+
+            Console.WriteLine("Seleccione cómo llenar los 20 números enteros:");
+            Console.WriteLine("1. Captura manual");
+            Console.WriteLine("2. Generación aleatoria");
+            int opcion = LeerEntero("Opción: ", 1, 2);
+
+            if (opcion == 1)
+                CapturarNumeros(numeros);
+            else
+                GenerarNumeros(numeros);
+
+            Console.WriteLine("\n--- ARREGLO ORIGINAL ---");
+            MostrarArreglo(numeros);
+
+            QuickSort(numeros, 0, numeros.Length - 1);
+
+            Console.WriteLine("\n--- ARREGLO ORDENADO CON QUICKSORT ---");
+            MostrarArreglo(numeros);
+
+            Console.WriteLine($"\nMétricas de ejecución:");
+            Console.WriteLine($"- Comparaciones realizadas: {comparaciones}");
+            Console.WriteLine($"- Llamadas recursivas:      {llamadasRecursivas}");
+            Console.ReadKey();
+        }
+
+        static void CapturarNumeros(int[] arr)
+        {
+            for (int i = 0; i < arr.Length; i++)
+                arr[i] = LeerEntero($"Número [{i + 1}/20]: ", int.MinValue, int.MaxValue);
+        }
+
+        static void GenerarNumeros(int[] arr)
+        {
+            Random rnd = new Random();
+            for (int i = 0; i < arr.Length; i++)
+                arr[i] = rnd.Next(1, 200);
+        }
+
+        static void QuickSort(int[] arr, int izquierda, int derecha)
+        {
+            llamadasRecursivas++;
+            if (izquierda < derecha)
+            {
+                // Obtiene el índice donde queda ubicado el pivote
+                int indicePivote = Particionar(arr, izquierda, derecha);
+
+                // Ordena recursivamente la sublista izquierda y la derecha
+                QuickSort(arr, izquierda, indicePivote - 1);
+                QuickSort(arr, indicePivote + 1, derecha);
+            }
+        }
+
+        static int Particionar(int[] arr, int izquierda, int derecha)
+        {
+            int pivote = arr[derecha]; // Se elige el último elemento como pivote
+            int i = izquierda - 1;
+
+            for (int j = izquierda; j < derecha; j++)
+            {
+                comparaciones++;
+                if (arr[j] <= pivote)
+                {
+                    i++;
+                    Intercambiar(arr, i, j);
+                }
+            }
+            Intercambiar(arr, i + 1, derecha);
+            return i + 1;
+        }
+
+        static void Intercambiar(int[] arr, int a, int b)
+        {
+            int temp = arr[a];
+            arr[a] = arr[b];
+            arr[b] = temp;
+        }
+
+        static void MostrarArreglo(int[] arr)
+        {
+            Console.WriteLine(string.Join(", ", arr));
+        }
+
+        static int LeerEntero(string mensaje, int min, int max)
+        {
+            int val;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (int.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine("Error: Entrada inválida.");
+            }
+        }
+    }
+}
