@@ -1,0 +1,139 @@
+                            Programa 1: 
+                 Ordenamiento y estadísticas de calificaciones
+        •	Descripción: Captura o genera calificaciones de alumnos, 
+                 permite ordenarlas de forma ascendente o descendente mediante el algoritmo Burbuja y 
+                 contabiliza las comparaciones e intercambios realizados.
+
+CODIGO:
+using System;
+
+namespace Programa01_BurbujaCalificaciones
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Title = "Programa 1 - Burbuja: Calificaciones";
+            int n = LeerEntero("Ingrese la cantidad de estudiantes (mínimo 2): ", 2, 100);
+            
+            string[] nombres = new string[n];
+            double[] calificaciones = new double[n];
+
+            Console.WriteLine("\nSeleccione el modo de ingreso:");
+            Console.WriteLine("1. Captura manual");
+            Console.WriteLine("2. Generación aleatoria");
+            int modo = LeerEntero("Opción: ", 1, 2);
+
+            if (modo == 1)
+                CapturarDatos(nombres, calificaciones);
+            else
+                GenerarDatos(nombres, calificaciones);
+
+            Console.WriteLine("\nSeleccione el orden:");
+            Console.WriteLine("1. Ascendente (menor a mayor)");
+            Console.WriteLine("2. Descendente (mayor a menor)");
+            bool ascendente = LeerEntero("Opción: ", 1, 2) == 1;
+
+            Console.WriteLine("\n--- LISTA ORIGINAL ---");
+            MostrarDatos(nombres, calificaciones);
+
+            OrdenarBurbuja(nombres, calificaciones, ascendente, out int comparaciones, out int intercambios);
+
+            Console.WriteLine($"\n--- LISTA ORDENADA ({(ascendente ? "ASCENDENTE" : "DESCENDENTE")}) ---");
+            MostrarDatos(nombres, calificaciones);
+
+            Console.WriteLine($"\nEstadísticas del algoritmo:");
+            Console.WriteLine($"- Comparaciones realizadas: {comparaciones}");
+            Console.WriteLine($"- Intercambios realizados:  {intercambios}");
+            Console.ReadKey();
+        }
+
+        static void CapturarDatos(string[] nombres, double[] calificaciones)
+        {
+            for (int i = 0; i < nombres.Length; i++)
+            {
+                Console.Write($"\nNombre del estudiante #{i + 1}: ");
+                string nom = Console.ReadLine()?.Trim();
+                nombres[i] = string.IsNullOrEmpty(nom) ? $"Estudiante_{i + 1}" : nom;
+                calificaciones[i] = LeerDouble($"Calificación de {nombres[i]} (0 - 100): ", 0, 100);
+            }
+        }
+
+        static void GenerarDatos(string[] nombres, double[] calificaciones)
+        {
+            Random rnd = new Random();
+            for (int i = 0; i < nombres.Length; i++)
+            {
+                nombres[i] = $"Alumno_{i + 1:D2}";
+                calificaciones[i] = Math.Round(rnd.NextDouble() * 40 + 60, 1); // Notas entre 60.0 y 100.0
+            }
+        }
+
+        static void OrdenarBurbuja(string[] nombres, double[] calif, bool ascendente, out int comparaciones, out int intercambios)
+        {
+            comparaciones = 0;
+            intercambios = 0;
+            int n = calif.Length;
+
+            // Recorre el arreglo n-1 veces
+            for (int i = 0; i < n - 1; i++)
+            {
+                bool huboIntercambio = false;
+                // Compara elementos adyacentes y mueve el mayor/menor hacia el final
+                for (int j = 0; j < n - 1 - i; j++)
+                {
+                    comparaciones++;
+                    bool condicion = ascendente ? (calif[j] > calif[j + 1]) : (calif[j] < calif[j + 1]);
+
+                    if (condicion)
+                    {
+                        // Intercambio de calificación
+                        double tempCalif = calif[j];
+                        calif[j] = calif[j + 1];
+                        calif[j + 1] = tempCalif;
+
+                        // Intercambio paralelo del nombre para mantener integridad
+                        string tempNom = nombres[j];
+                        nombres[j] = nombres[j + 1];
+                        nombres[j + 1] = tempNom;
+
+                        intercambios++;
+                        huboIntercambio = true;
+                    }
+                }
+                // Optimización: si no hubo intercambios en una pasada, ya está ordenado
+                if (!huboIntercambio) break;
+            }
+        }
+
+        static void MostrarDatos(string[] nombres, double[] calificaciones)
+        {
+            for (int i = 0; i < nombres.Length; i++)
+                Console.WriteLine($"{i + 1,2}. {nombres[i],-18} | Calificación: {calificaciones[i]:F1}");
+        }
+
+        static int LeerEntero(string mensaje, int min, int max)
+        {
+            int valor;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (int.TryParse(Console.ReadLine(), out valor) && valor >= min && valor <= max)
+                    return valor;
+                Console.WriteLine($"Error: Ingrese un número entero entre {min} y {max}.");
+            }
+        }
+
+        static double LeerDouble(string mensaje, double min, double max)
+        {
+            double valor;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (double.TryParse(Console.ReadLine(), out valor) && valor >= min && valor <= max)
+                    return valor;
+                Console.WriteLine($"Error: Ingrese un valor numérico entre {min} y {max}.");
+            }
+        }
+    }
+}
