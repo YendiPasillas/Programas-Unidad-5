@@ -1,0 +1,87 @@
+         Programa 9: Intercalación de dos listas ordenadas
+ •	Descripción: Captura dos listas previamente ordenadas y 
+   las fusiona linealmente mediante índices en un tercer arreglo ordenado sin reordenar todo el conjunto.
+
+CODIGO:
+using System;
+
+namespace Programa09_IntercalacionListas
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Title = "Programa 9 - Intercalación de Dos Listas Ordenadas";
+            int n1 = LeerEntero("Tamaño de la Lista 1: ", 1, 50);
+            int[] lista1 = CapturarListaOrdenada(n1, "Lista 1");
+
+            int n2 = LeerEntero("\nTamaño de la Lista 2: ", 1, 50);
+            int[] lista2 = CapturarListaOrdenada(n2, "Lista 2");
+
+            int[] listaIntercalada = Intercalar(lista1, lista2);
+
+            Console.WriteLine("\n--- RESULTADOS ---");
+            Console.WriteLine("Lista 1:          " + string.Join(", ", lista1));
+            Console.WriteLine("Lista 2:          " + string.Join(", ", lista2));
+            Console.WriteLine("Lista Intercalada:" + string.Join(", ", listaIntercalada));
+            Console.ReadKey();
+        }
+
+        static int[] CapturarListaOrdenada(int tam, string nombreLista)
+        {
+            int[] arr = new int[tam];
+            Console.WriteLine($"Capture los {tam} elementos de {nombreLista} en orden ascendente:");
+            for (int i = 0; i < tam; i++)
+            {
+                while (true)
+                {
+                    int val = LeerEntero($"  [{i + 1}/{tam}]: ", int.MinValue, int.MaxValue);
+                    if (i == 0 || val >= arr[i - 1])
+                    {
+                        arr[i] = val;
+                        break;
+                    }
+                    Console.WriteLine($"  Error: El valor debe ser mayor o igual al anterior ({arr[i - 1]}).");
+                }
+            }
+            return arr;
+        }
+
+        static int[] Intercalar(int[] a, int[] b)
+        {
+            int[] resultado = new int[a.Length + b.Length];
+            int i = 0, j = 0, k = 0;
+
+            // Recorre ambas listas simultáneamente comparando sus elementos actuales
+            while (i < a.Length && j < b.Length)
+            {
+                if (a[i] <= b[j])
+                    resultado[k++] = a[i++];
+                else
+                    resultado[k++] = b[j++];
+            }
+
+            // Copia los elementos restantes de la lista A (si quedan)
+            while (i < a.Length)
+                resultado[k++] = a[i++];
+
+            // Copia los elementos restantes de la lista B (si quedan)
+            while (j < b.Length)
+                resultado[k++] = b[j++];
+
+            return resultado;
+        }
+
+        static int LeerEntero(string msg, int min, int max)
+        {
+            int val;
+            while (true)
+            {
+                Console.Write(msg);
+                if (int.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine("Error: Entrada inválida.");
+            }
+        }
+    }
+}
+
