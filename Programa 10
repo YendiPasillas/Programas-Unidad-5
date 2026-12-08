@@ -1,0 +1,106 @@
+     Programa 10: Consolidación de resultados de dos grupos
+•	Descripción: Captura las calificaciones de dos grupos,
+las ordena previamente de manera individual y 
+las intercala en una lista final contando las comparaciones de la intercalación.
+
+
+CODIGO:
+using System;
+
+namespace Programa10_IntercalacionGrupos
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.Title = "Programa 10 - Intercalación: Consolidación de Grupos";
+            int nA = LeerEntero("Cantidad de alumnos en el Grupo A: ", 1, 50);
+            double[] grupoA = CapturarCalificaciones(nA, "Grupo A");
+
+            int nB = LeerEntero("\nCantidad de alumnos en el Grupo B: ", 1, 50);
+            double[] grupoB = CapturarCalificaciones(nB, "Grupo B");
+
+            // Ordenamiento previo individual (método Burbuja sencillo)
+            OrdenarBurbuja(grupoA);
+            OrdenarBurbuja(grupoB);
+
+            // Intercalación lineal
+            double[] consolidado = IntercalarGrupos(grupoA, grupoB, out int comparacionesIntercalacion);
+
+            Console.WriteLine("\n--- GRUPO A (ORDENADO) ---");
+            Console.WriteLine(string.Join(" | ", grupoA));
+
+            Console.WriteLine("\n--- GRUPO B (ORDENADO) ---");
+            Console.WriteLine(string.Join(" | ", grupoB));
+
+            Console.WriteLine("\n--- LISTA CONSOLIDADA FINAL ---");
+            Console.WriteLine(string.Join(" | ", consolidado));
+
+            Console.WriteLine($"\nComparaciones realizadas durante la intercalación: {comparacionesIntercalacion}");
+            Console.ReadKey();
+        }
+
+        static double[] CapturarCalificaciones(int n, string grupo)
+        {
+            double[] arr = new double[n];
+            for (int i = 0; i < n; i++)
+                arr[i] = LeerDouble($"Calificación alumno #{i + 1} ({grupo}): ", 0, 100);
+            return arr;
+        }
+
+        static void OrdenarBurbuja(double[] arr)
+        {
+            for (int i = 0; i < arr.Length - 1; i++)
+                for (int j = 0; j < arr.Length - 1 - i; j++)
+                    if (arr[j] > arr[j + 1])
+                    {
+                        double aux = arr[j];
+                        arr[j] = arr[j + 1];
+                        arr[j + 1] = aux;
+                    }
+        }
+
+        static double[] IntercalarGrupos(double[] a, double[] b, out int comparaciones)
+        {
+            comparaciones = 0;
+            double[] res = new double[a.Length + b.Length];
+            int i = 0, j = 0, k = 0;
+
+            while (i < a.Length && j < b.Length)
+            {
+                comparaciones++;
+                if (a[i] <= b[j])
+                    res[k++] = a[i++];
+                else
+                    res[k++] = b[j++];
+            }
+
+            while (i < a.Length) res[k++] = a[i++];
+            while (j < b.Length) res[k++] = b[j++];
+
+            return res;
+        }
+
+        static int LeerEntero(string msg, int min, int max)
+        {
+            int val;
+            while (true)
+            {
+                Console.Write(msg);
+                if (int.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine($"Error: Ingrese un entero entre {min} y {max}.");
+            }
+        }
+
+        static double LeerDouble(string msg, double min, double max)
+        {
+            double val;
+            while (true)
+            {
+                Console.Write(msg);
+                if (double.TryParse(Console.ReadLine(), out val) && val >= min && val <= max) return val;
+                Console.WriteLine($"Error: Ingrese una calificación válida ({min}-{max}).");
+            }
+        }
+    }
+}
